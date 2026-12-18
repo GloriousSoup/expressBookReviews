@@ -26,7 +26,6 @@ public_users.post("/register", (req,res) => {
 
 // Get the book list available in the shop
 public_users.get('/',function (req, res) {
-
     let myPromise = new Promise((resolve, reject) => {
         resolve(JSON.stringify(books,null,4)+"\n")
     })
@@ -35,30 +34,72 @@ public_users.get('/',function (req, res) {
         return res.send(successMessage);
     })
     .catch( (error) => {
-        return res.status(500).json({message: error.message})
+        return res.status(error.status || 500).json({message: error.message})
     })
 });
 
 // Get book details based on ISBN
 public_users.get('/isbn/:isbn',function (req, res) {
-    const targetBook = books[req.params.isbn];
-    if( targetBook ) {
-        return res.send(JSON.stringify(targetBook,null,4)+"\n");
-    }
 
-    return res.status(404).json({ message: "Book not found." });
+    let myPromise = new Promise((resolve, reject) => {
+        const targetBook = books[req.params.isbn];
+        if( targetBook ) {
+            return resolve(JSON.stringify(targetBook,null,4)+"\n");
+        }
+
+        const error = new Error("Book not found.");
+        error.status = 404;
+        return reject(error);
+    })
+
+    myPromise.then((successMessage) => {
+        return res.send(successMessage);
+    })
+    .catch( (error) => {
+        return res.status(error.status || 500).json({message: error.message})
+    })
 });
   
 // Get book details based on author
 public_users.get('/author/:author',function (req, res) {
-    filteredBooks = Object.fromEntries(Object.entries(books).filter(([isbn, book]) => book.author === req.params.author));
-    return res.send(JSON.stringify(filteredBooks,null,4)+"\n");
+    let myPromise = new Promise((resolve, reject) => {
+        const filteredBooks = Object.fromEntries(Object.entries(books).filter(([isbn, book]) => book.author === req.params.author));
+        
+        if( Object.keys(filteredBooks).length !== 0)
+            return resolve(JSON.stringify(filteredBooks,null,4)+"\n");
+
+        const error = new Error("Book not found.");
+        error.status = 404;
+        return reject(error);
+    })
+
+    myPromise.then((successMessage) => {
+        return res.send(successMessage);
+    })
+    .catch( (error) => {
+        return res.status(error.status || 500).json({message: error.message})
+    })
 });
 
 // Get all books based on title
 public_users.get('/title/:title',function (req, res) {
-    filteredBooks = Object.fromEntries(Object.entries(books).filter(([isbn, book]) => book.title === req.params.title));
-    return res.send(JSON.stringify(filteredBooks,null,4)+"\n");
+    let myPromise = new Promise((resolve, reject) => {
+        const filteredBooks = Object.fromEntries(Object.entries(books).filter(([isbn, book]) => book.title === req.params.title));
+        
+        if( Object.keys(filteredBooks).length !== 0)
+            return resolve(JSON.stringify(filteredBooks,null,4)+"\n");
+
+        const error = new Error("Book not found.");
+        error.status = 404;
+        return reject(error);
+    })
+
+    myPromise.then((successMessage) => {
+        return res.send(successMessage);
+    })
+    .catch( (error) => {
+        return res.status(error.status || 500).json({message: error.message})
+    })
 });
 
 //  Get book review
